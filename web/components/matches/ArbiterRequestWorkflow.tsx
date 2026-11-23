@@ -7,6 +7,7 @@ import {
   ARBITER_REQUEST_MAX_ATTACHMENTS,
   type MatchArbiterRequestsState,
 } from "@/lib/competition/arbiter-request";
+import { uploadOperationalFileClient } from "@/lib/files/upload-operational-file-client";
 import { toIntlLocale } from "@/i18n/intl-locale";
 import type { Locale } from "@/i18n/config";
 import { useTranslateApiError } from "@/lib/i18n/translate-api-error";
@@ -58,21 +59,17 @@ export function ArbiterRequestWorkflow({ matchId }: Props) {
   }, [load]);
 
   async function uploadFile(file: File): Promise<string> {
-    const uploadData = new FormData();
-    uploadData.append("file", file);
-    uploadData.append("purpose", "arbiter_request");
-    uploadData.append("matchId", matchId);
-    const uploadRes = await fetch("/api/files/upload", {
-      method: "POST",
-      body: uploadData,
-    });
-    const uploadBody = await uploadRes.json();
-    if (!uploadRes.ok) {
-      throw new Error(
-        translateApiError(uploadBody.error) ?? t("uploadFailed"),
-      );
+    try {
+      const uploaded = await uploadOperationalFileClient({
+        file,
+        purpose: "arbiter_request",
+        matchId,
+      });
+      return uploaded.path;
+    } catch (err) {
+      const code = err instanceof Error ? err.message : null;
+      throw new Error(translateApiError(code) || t("uploadFailed"));
     }
-    return uploadBody.path as string;
   }
 
   async function handleFilesChange(next: File[]) {

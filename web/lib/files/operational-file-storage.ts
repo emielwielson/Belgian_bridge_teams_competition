@@ -60,6 +60,31 @@ export async function createOperationalSignedUrl(
   return data.signedUrl;
 }
 
+export type OperationalSignedUpload = {
+  path: string;
+  token: string;
+  signedUrl: string;
+};
+
+export async function createOperationalSignedUploadUrl(
+  supabase: SupabaseClient,
+  storagePath: string,
+): Promise<OperationalSignedUpload> {
+  const { data, error } = await supabase.storage
+    .from(OPERATIONAL_FILES_BUCKET)
+    .createSignedUploadUrl(storagePath);
+
+  if (error) throw error;
+  if (!data?.signedUrl || !data.token || !data.path) {
+    throw new Error("Failed to create signed upload URL");
+  }
+  return {
+    path: data.path,
+    token: data.token,
+    signedUrl: data.signedUrl,
+  };
+}
+
 export async function downloadOperationalFile(
   supabase: SupabaseClient,
   storagePath: string,

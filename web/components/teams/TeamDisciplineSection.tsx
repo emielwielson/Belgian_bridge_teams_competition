@@ -6,6 +6,7 @@ import {
   FilePickerField,
   FILE_PICKER_ACCEPT,
 } from "@/components/files/FilePickerField";
+import { uploadOperationalFileClient } from "@/lib/files/upload-operational-file-client";
 import { useTranslateApiError } from "@/lib/i18n/translate-api-error";
 
 type Penalty = {
@@ -123,22 +124,18 @@ export function TeamDisciplineSection({ teamId }: Props) {
     try {
       let filePath: string | null = null;
       if (penaltyForm.file) {
-        const uploadData = new FormData();
-        uploadData.append("file", penaltyForm.file);
-        uploadData.append("purpose", "penalty");
-        uploadData.append("matchId", teamId);
-        uploadData.append("teamId", teamId);
-        const uploadRes = await fetch("/api/files/upload", {
-          method: "POST",
-          body: uploadData,
-        });
-        const uploadBody = await uploadRes.json();
-        if (!uploadRes.ok) {
-          throw new Error(
-            translateApiError(uploadBody.error) ?? t("uploadFailed"),
-          );
+        try {
+          const uploaded = await uploadOperationalFileClient({
+            file: penaltyForm.file,
+            purpose: "penalty",
+            matchId: teamId,
+            teamId,
+          });
+          filePath = uploaded.path;
+        } catch (err) {
+          const code = err instanceof Error ? err.message : null;
+          throw new Error(translateApiError(code) || t("uploadFailed"));
         }
-        filePath = uploadBody.path ?? null;
       }
 
       const payload: Record<string, unknown> = {

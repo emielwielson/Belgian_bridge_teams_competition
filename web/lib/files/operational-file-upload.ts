@@ -24,15 +24,18 @@ export type ValidatedOperationalFile = {
   extension: string;
 };
 
-export function validateOperationalFile(file: File): ValidatedOperationalFile {
-  if (!file.size) {
+export function validateOperationalFileMeta(params: {
+  size: number;
+  mime: string;
+}): ValidatedOperationalFile {
+  if (!params.size) {
     throw new Error("File is empty");
   }
-  if (file.size > OPERATIONAL_FILE_MAX_BYTES) {
+  if (params.size > OPERATIONAL_FILE_MAX_BYTES) {
     throw new Error("File must be 10 MB or smaller");
   }
 
-  const mime = (file.type || "").toLowerCase();
+  const mime = (params.mime || "").toLowerCase();
   if (!ALLOWED_MIME_TYPES.has(mime)) {
     throw new Error("File must be a PDF or image (JPEG, PNG, WebP)");
   }
@@ -42,7 +45,22 @@ export function validateOperationalFile(file: File): ValidatedOperationalFile {
     throw new Error("Unsupported file type");
   }
 
-  return { mime, size: file.size, extension };
+  return { mime, size: params.size, extension };
+}
+
+export function validateOperationalFile(file: File): ValidatedOperationalFile {
+  return validateOperationalFileMeta({
+    size: file.size,
+    mime: file.type || "",
+  });
+}
+
+export function isOperationalFilePurpose(
+  value: string,
+): value is OperationalFilePurpose {
+  return (
+    value === "ruling" || value === "arbiter_request" || value === "penalty"
+  );
 }
 
 export function sanitizeOperationalFilename(

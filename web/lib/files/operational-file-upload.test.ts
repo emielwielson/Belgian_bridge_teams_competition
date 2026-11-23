@@ -3,7 +3,10 @@ import {
   buildOperationalStoragePath,
   sanitizeOperationalFilename,
   validateOperationalFile,
+  validateOperationalFileMeta,
 } from "./operational-file-upload";
+import { errorCodeForNonJsonUploadResponse } from "./upload-operational-file-client";
+import { ErrorCodes } from "@/lib/http/error-codes";
 
 describe("validateOperationalFile", () => {
   it("rejects empty files", () => {
@@ -18,6 +21,39 @@ describe("validateOperationalFile", () => {
     const result = validateOperationalFile(file);
     expect(result.mime).toBe("application/pdf");
     expect(result.extension).toBe("pdf");
+  });
+});
+
+describe("validateOperationalFileMeta", () => {
+  it("rejects oversize metadata", () => {
+    expect(() =>
+      validateOperationalFileMeta({
+        size: 11 * 1024 * 1024,
+        mime: "image/jpeg",
+      }),
+    ).toThrow(/10 MB/);
+  });
+
+  it("accepts jpeg phone-photo sized metadata", () => {
+    const result = validateOperationalFileMeta({
+      size: 6 * 1024 * 1024,
+      mime: "image/jpeg",
+    });
+    expect(result.extension).toBe("jpg");
+  });
+});
+
+describe("errorCodeForNonJsonUploadResponse", () => {
+  it("maps 413 Request Entity Too Large to files.tooLarge", () => {
+    expect(
+      errorCodeForNonJsonUploadResponse(413, "Request Entity Too Large"),
+    ).toBe(ErrorCodes.files.tooLarge);
+  });
+
+  it("maps other non-json bodies to uploadFailed", () => {
+    expect(errorCodeForNonJsonUploadResponse(500, "Internal Server Error")).toBe(
+      ErrorCodes.api.uploadFailed,
+    );
   });
 });
 

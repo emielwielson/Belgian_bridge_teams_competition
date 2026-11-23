@@ -234,7 +234,7 @@
       "title": "Scheidsrechterverzoek",
       "hint": "Upload een of meer foto's of PDF's (max. 5 bestanden, 10 MB per bestand) en dien in bij de scheidsrechter.",
       "loading": "Scheidsrechterverzoeken laden…",
-      "attachmentHint": "Bijlagen (PDF of afbeelding, minstens één verplicht, max. 5)",
+      "attachmentHint": "Bijlagen (PDF of afbeelding, minstens één verplicht, max. 5, 10 MB per bestand)",
       "uploading": "Bijlage uploaden…",
       "submit": "Indienen bij scheidsrechter",
       "submitting": "Indienen…",

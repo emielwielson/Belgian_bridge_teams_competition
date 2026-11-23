@@ -6,6 +6,7 @@ import {
   FilePickerField,
   FILE_PICKER_ACCEPT,
 } from "@/components/files/FilePickerField";
+import { uploadOperationalFileClient } from "@/lib/files/upload-operational-file-client";
 import { useTranslateApiError } from "@/lib/i18n/translate-api-error";
 
 type HonorArbiterOption = {
@@ -91,20 +92,16 @@ export function MatchRulingForm({ matchId }: Props) {
     setMessage(null);
 
     try {
-      const uploadData = new FormData();
-      uploadData.append("file", file);
-      uploadData.append("purpose", "ruling");
-      uploadData.append("matchId", matchId);
-
-      const uploadRes = await fetch("/api/files/upload", {
-        method: "POST",
-        body: uploadData,
-      });
-      const uploadBody = await uploadRes.json();
-      if (!uploadRes.ok) {
-        throw new Error(
-          translateApiError(uploadBody.error) ?? t("uploadFailed"),
-        );
+      let uploaded;
+      try {
+        uploaded = await uploadOperationalFileClient({
+          file,
+          purpose: "ruling",
+          matchId,
+        });
+      } catch (err) {
+        const code = err instanceof Error ? err.message : null;
+        throw new Error(translateApiError(code) || t("uploadFailed"));
       }
 
       const res = await fetch("/api/arbiter/rulings", {
@@ -116,8 +113,8 @@ export function MatchRulingForm({ matchId }: Props) {
             board.trim() !== "" && Number.isFinite(Number(board))
               ? Number(board)
               : null,
-          file_path: uploadBody.path,
-          file_name: uploadBody.fileName ?? null,
+          file_path: uploaded.path,
+          file_name: uploaded.fileName,
           ruling_date: rulingDate || null,
           ...(canChooseArbiter ? { arbiter_user_id: arbiterUserId } : {}),
         }),

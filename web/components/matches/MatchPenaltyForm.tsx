@@ -13,6 +13,7 @@ import {
   FilePickerField,
   FILE_PICKER_ACCEPT,
 } from "@/components/files/FilePickerField";
+import { uploadOperationalFileClient } from "@/lib/files/upload-operational-file-client";
 import { useTranslateApiError } from "@/lib/i18n/translate-api-error";
 
 type Props = {
@@ -41,22 +42,18 @@ export function MatchPenaltyForm({ homeTeam, awayTeam }: Props) {
     try {
       let filePath: string | null = null;
       if (file) {
-        const uploadData = new FormData();
-        uploadData.append("file", file);
-        uploadData.append("purpose", "penalty");
-        uploadData.append("matchId", fields.teamId);
-        uploadData.append("teamId", fields.teamId);
-        const uploadRes = await fetch("/api/files/upload", {
-          method: "POST",
-          body: uploadData,
-        });
-        const uploadBody = await uploadRes.json();
-        if (!uploadRes.ok) {
-          throw new Error(
-            translateApiError(uploadBody.error) ?? t("uploadFailed"),
-          );
+        try {
+          const uploaded = await uploadOperationalFileClient({
+            file,
+            purpose: "penalty",
+            matchId: fields.teamId,
+            teamId: fields.teamId,
+          });
+          filePath = uploaded.path;
+        } catch (err) {
+          const code = err instanceof Error ? err.message : null;
+          throw new Error(translateApiError(code) || t("uploadFailed"));
         }
-        filePath = uploadBody.path ?? null;
       }
 
       const res = await fetch("/api/arbiter/penalties", {

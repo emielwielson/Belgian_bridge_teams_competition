@@ -6,6 +6,8 @@ import {
   FilePickerField,
   FILE_PICKER_ACCEPT,
 } from "@/components/files/FilePickerField";
+import { uploadOperationalFileClient } from "@/lib/files/upload-operational-file-client";
+import { useTranslateApiError } from "@/lib/i18n/translate-api-error";
 
 type Penalty = {
   id: string;
@@ -27,6 +29,7 @@ type Props = {
 export function PenaltyManagement({ groupId, teams }: Props) {
   const t = useTranslations("admin.penalties");
   const tCommon = useTranslations("common");
+  const translateApiError = useTranslateApiError();
 
   const [penalties, setPenalties] = useState<Penalty[]>([]);
   const [loading, setLoading] = useState(false);
@@ -73,20 +76,18 @@ export function PenaltyManagement({ groupId, teams }: Props) {
     try {
       let filePath: string | null = null;
       if (form.file) {
-        const uploadData = new FormData();
-        uploadData.append("file", form.file);
-        uploadData.append("purpose", "penalty");
-        uploadData.append("matchId", form.team_id);
-        uploadData.append("teamId", form.team_id);
-        const uploadRes = await fetch("/api/files/upload", {
-          method: "POST",
-          body: uploadData,
-        });
-        const uploadBody = await uploadRes.json();
-        if (!uploadRes.ok) {
-          throw new Error(uploadBody.error ?? t("saveFailed"));
+        try {
+          const uploaded = await uploadOperationalFileClient({
+            file: form.file,
+            purpose: "penalty",
+            matchId: form.team_id,
+            teamId: form.team_id,
+          });
+          filePath = uploaded.path;
+        } catch (err) {
+          const code = err instanceof Error ? err.message : null;
+          throw new Error(translateApiError(code) || t("saveFailed"));
         }
-        filePath = uploadBody.path ?? null;
       }
 
       const payload = {

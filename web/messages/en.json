@@ -235,7 +235,7 @@
       "title": "Arbiter request",
       "hint": "Upload one or more photos or PDFs (max 5 files, 10 MB each), then submit to the arbiter.",
       "loading": "Loading arbiter requests…",
-      "attachmentHint": "Attachments (PDF or image, at least one required, max 5)",
+      "attachmentHint": "Attachments (PDF or image, at least one required, max 5, 10 MB each)",
       "uploading": "Uploading attachment…",
       "submit": "Submit to arbiter",
       "submitting": "Submitting…",

@@ -6,6 +6,8 @@ import {
   FilePickerField,
   FILE_PICKER_ACCEPT,
 } from "@/components/files/FilePickerField";
+import { uploadOperationalFileClient } from "@/lib/files/upload-operational-file-client";
+import { useTranslateApiError } from "@/lib/i18n/translate-api-error";
 
 type MatchOption = {
   id: string;
@@ -38,6 +40,7 @@ export function RulingManagement({ groupId }: Props) {
   const tCommon = useTranslations("common");
   const tPenalties = useTranslations("admin.penalties");
   const tMatchArbiter = useTranslations("match.arbiterRequest");
+  const translateApiError = useTranslateApiError();
 
   const [rulings, setRulings] = useState<Ruling[]>([]);
   const [matches, setMatches] = useState<MatchOption[]>([]);
@@ -107,18 +110,18 @@ export function RulingManagement({ groupId }: Props) {
     setBusy(true);
     setMessage(null);
     try {
-      const uploadData = new FormData();
-      uploadData.append("file", form.file);
-      uploadData.append("purpose", "ruling");
-      uploadData.append("matchId", form.match_id);
-
-      const uploadRes = await fetch("/api/files/upload", {
-        method: "POST",
-        body: uploadData,
-      });
-      const uploadBody = await uploadRes.json();
-      if (!uploadRes.ok) {
-        throw new Error(uploadBody.error ?? tPenalties("saveFailed"));
+      let uploaded;
+      try {
+        uploaded = await uploadOperationalFileClient({
+          file: form.file,
+          purpose: "ruling",
+          matchId: form.match_id,
+        });
+      } catch (err) {
+        const code = err instanceof Error ? err.message : null;
+        throw new Error(
+          translateApiError(code) || tMatchArbiter("uploadFailed"),
+        );
       }
 
       const res = await fetch("/api/admin/rulings", {
@@ -130,8 +133,8 @@ export function RulingManagement({ groupId }: Props) {
             form.board.trim() !== "" && Number.isFinite(Number(form.board))
               ? Number(form.board)
               : null,
-          file_path: uploadBody.path,
-          file_name: uploadBody.fileName ?? null,
+          file_path: uploaded.path,
+          file_name: uploaded.fileName,
           ruling_date: form.ruling_date,
         }),
       });

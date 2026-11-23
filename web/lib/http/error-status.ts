@@ -40,6 +40,21 @@ export function statusForError(err: unknown): number {
   if (err instanceof Error && err.message.includes("Authentication required")) {
     return 401;
   }
+  if (
+    err instanceof Error &&
+    (err.message === "Forbidden" || err.message.startsWith("Forbidden:"))
+  ) {
+    return 403;
+  }
+  if (
+    err instanceof Error &&
+    (err.message === "File is empty" ||
+      err.message === "File must be 10 MB or smaller" ||
+      err.message === "File must be a PDF or image (JPEG, PNG, WebP)" ||
+      err.message === "Unsupported file type")
+  ) {
+    return 400;
+  }
   return 500;
 }
 

@@ -234,7 +234,7 @@
       "title": "Demande d'arbitre",
       "hint": "Téléversez une ou plusieurs photos ou PDF (max. 5 fichiers, 10 Mo chacun), puis soumettez à l'arbitre.",
       "loading": "Chargement des demandes d'arbitre…",
-      "attachmentHint": "Pièces jointes (PDF ou image, au moins une obligatoire, max. 5)",
+      "attachmentHint": "Pièces jointes (PDF ou image, au moins une obligatoire, max. 5, 10 Mo chacune)",
       "uploading": "Téléversement de la pièce jointe…",
       "submit": "Soumettre à l'arbitre",
       "submitting": "Soumission…",

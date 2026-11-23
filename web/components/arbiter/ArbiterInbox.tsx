@@ -30,6 +30,8 @@ import type { InboxMatchContext } from "@/lib/competition/arbiter-request";
 import type { CompetitionKindCode } from "@/lib/auth/competition-scope";
 import type { Locale } from "@/i18n/config";
 import { toIntlLocale } from "@/i18n/intl-locale";
+import { uploadOperationalFileClient } from "@/lib/files/upload-operational-file-client";
+import { useTranslateApiError } from "@/lib/i18n/translate-api-error";
 import { formatBrussels } from "@/lib/time/brussels";
 
 type InboxAttachment = {
@@ -126,6 +128,7 @@ export function ArbiterInbox({
   canCancelRequests?: boolean;
 }) {
   const t = useTranslations("arbiter");
+  const translateApiError = useTranslateApiError();
   const locale = useLocale() as Locale;
   const intlLocale = toIntlLocale(locale);
   const [requests, setRequests] = useState<InboxRequest[]>([]);
@@ -220,23 +223,15 @@ export function ArbiterInbox({
     if (!next) return;
 
     try {
-      const uploadData = new FormData();
-      uploadData.append("file", next);
-      uploadData.append("purpose", "ruling");
-      uploadData.append("matchId", request.match_id);
-      const uploadRes = await fetch("/api/files/upload", {
-        method: "POST",
-        body: uploadData,
+      const uploaded = await uploadOperationalFileClient({
+        file: next,
+        purpose: "ruling",
+        matchId: request.match_id,
       });
-      const uploadBody = await uploadRes.json();
-      if (!uploadRes.ok) {
-        throw new Error(uploadBody.error ?? t("uploadRulingFailed"));
-      }
       updateDraft(request, {
         file: next,
-        uploadedPath: uploadBody.path as string,
-        uploadedFileName:
-          typeof uploadBody.fileName === "string" ? uploadBody.fileName : null,
+        uploadedPath: uploaded.path,
+        uploadedFileName: uploaded.fileName,
         uploading: false,
       });
     } catch (e) {
@@ -247,7 +242,8 @@ export function ArbiterInbox({
         uploading: false,
         fileInputKey: draft.fileInputKey + 1,
       });
-      setMessage(e instanceof Error ? e.message : t("uploadRulingFailed"));
+      const code = e instanceof Error ? e.message : null;
+      setMessage(translateApiError(code) || t("uploadRulingFailed"));
     }
   }
 
