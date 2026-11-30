@@ -14,7 +14,7 @@ import {
   getPublishedPlayerStandings,
 } from "@/lib/butler/public-standings";
 import { formatImps } from "@/lib/butler/format";
-import { formatPairDisplayName } from "@/lib/person-name";
+import { formatPersonName } from "@/lib/person-name";
 
 export default async function ButlerOverviewPage() {
   const t = await getTranslations("butler");
@@ -118,7 +118,7 @@ export default async function ButlerOverviewPage() {
               <table className="min-w-full text-left text-sm">
                 <thead className="bg-zinc-50 text-zinc-500">
                   <tr>
-                    <th className="sticky left-0 z-10 whitespace-nowrap bg-zinc-50 px-3 py-2 font-medium">
+                    <th className="sticky left-0 z-20 max-w-[9rem] bg-zinc-50 px-3 py-2 font-medium sm:max-w-none sm:whitespace-nowrap">
                       {t("pair")}
                     </th>
                     {standings.rounds.map((r) => (
@@ -134,7 +134,7 @@ export default async function ButlerOverviewPage() {
                         </Link>
                       </th>
                     ))}
-                    <th className="whitespace-nowrap px-3 py-2 text-right font-medium">
+                    <th className="sticky right-0 z-20 whitespace-nowrap bg-zinc-50 px-3 py-2 text-right font-medium shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.12)]">
                       {t("total")}
                     </th>
                   </tr>
@@ -143,16 +143,33 @@ export default async function ButlerOverviewPage() {
                   {standings.combinations.map((row, index) => {
                     const stripe =
                       index % 2 === 1 ? "bg-zinc-50" : "bg-white";
+                    const names = row.displayName
+                      .split(" · ")
+                      .map((part) => formatPersonName(part.trim()));
                     return (
                       <tr key={row.combinationId}>
                         <td
-                          className={`sticky left-0 z-10 px-3 py-2 whitespace-nowrap ${stripe}`}
+                          className={`sticky left-0 z-10 max-w-[9rem] px-3 py-2 sm:max-w-none sm:whitespace-nowrap ${stripe}`}
                         >
                           <Link
                             href={`/butler/pairs/${row.combinationId}`}
                             className="link-inline"
                           >
-                            {formatPairDisplayName(row.displayName)}
+                            <span className="flex flex-col leading-snug sm:inline">
+                              {names.map((name, i) => (
+                                <span key={i}>
+                                  {i > 0 ? (
+                                    <span className="hidden sm:inline">
+                                      {" "}
+                                      ·{" "}
+                                    </span>
+                                  ) : null}
+                                  <span className="block sm:inline">
+                                    {name}
+                                  </span>
+                                </span>
+                              ))}
+                            </span>
                           </Link>
                         </td>
                         {standings.rounds.map((r) => {
@@ -170,7 +187,7 @@ export default async function ButlerOverviewPage() {
                           );
                         })}
                         <td
-                          className={`px-3 py-2 text-right font-mono tabular-nums ${stripe}`}
+                          className={`sticky right-0 z-10 px-3 py-2 text-right font-mono tabular-nums shadow-[-2px_0_6px_-2px_rgba(0,0,0,0.12)] ${stripe}`}
                         >
                           {formatImps(row.totalImps)}
                         </td>

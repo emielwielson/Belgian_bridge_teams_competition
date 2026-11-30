@@ -98,7 +98,7 @@ export function ButlerOverallStandings({
               {t("team")}
             </th>
             <th className="whitespace-nowrap px-3 py-2 text-right font-medium">
-              {t("imps")}
+              {t("avg")}
             </th>
             <th className="hidden whitespace-nowrap px-3 py-2 text-right font-medium sm:table-cell">
               {t("matches")}
@@ -107,7 +107,7 @@ export function ButlerOverallStandings({
               {t("boards")}
             </th>
             <th className="hidden whitespace-nowrap px-3 py-2 text-right font-medium md:table-cell">
-              {t("avg")}
+              {t("imps")}
             </th>
           </tr>
         </thead>
@@ -138,7 +138,7 @@ export function ButlerOverallStandings({
                 <td
                   className={`px-3 py-2 text-right font-mono tabular-nums ${stripe}`}
                 >
-                  {formatImps(row.totalImps)}
+                  {formatImps(row.averageImps)}
                 </td>
                 <td
                   className={`hidden px-3 py-2 text-right tabular-nums text-zinc-500 sm:table-cell ${stripe}`}
@@ -153,7 +153,7 @@ export function ButlerOverallStandings({
                 <td
                   className={`hidden px-3 py-2 text-right font-mono tabular-nums text-zinc-500 md:table-cell ${stripe}`}
                 >
-                  {formatImps(row.averageImps)}
+                  {formatImps(row.totalImps)}
                 </td>
               </tr>
             );
@@ -194,7 +194,7 @@ export function ButlerOverallPlayerStandings({
               {t("team")}
             </th>
             <th className="whitespace-nowrap px-3 py-2 text-right font-medium">
-              {t("imps")}
+              {t("avg")}
             </th>
             <th className="hidden whitespace-nowrap px-3 py-2 text-right font-medium sm:table-cell">
               {t("matches")}
@@ -203,7 +203,7 @@ export function ButlerOverallPlayerStandings({
               {t("boards")}
             </th>
             <th className="hidden whitespace-nowrap px-3 py-2 text-right font-medium md:table-cell">
-              {t("avg")}
+              {t("imps")}
             </th>
           </tr>
         </thead>
@@ -224,7 +224,7 @@ export function ButlerOverallPlayerStandings({
                 <td
                   className={`px-3 py-2 text-right font-mono tabular-nums ${stripe}`}
                 >
-                  {formatImps(row.totalImps)}
+                  {formatImps(row.averageImps)}
                 </td>
                 <td
                   className={`hidden px-3 py-2 text-right tabular-nums text-zinc-500 sm:table-cell ${stripe}`}
@@ -239,7 +239,7 @@ export function ButlerOverallPlayerStandings({
                 <td
                   className={`hidden px-3 py-2 text-right font-mono tabular-nums text-zinc-500 md:table-cell ${stripe}`}
                 >
-                  {formatImps(row.averageImps)}
+                  {formatImps(row.totalImps)}
                 </td>
               </tr>
             );
