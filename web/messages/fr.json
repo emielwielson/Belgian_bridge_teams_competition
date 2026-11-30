@@ -625,6 +625,7 @@
     "matchFallback": "Rencontre",
     "submitted": "Soumise le {datetime}",
     "submittedBy": "Soumise par {name}",
+    "submittedByWithEmail": "Soumise par {name} ({email})",
     "submittedByUnknown": "Demandeur inconnu",
     "requesterEmail": "E-mail",
     "requesterPhone": "Téléphone",

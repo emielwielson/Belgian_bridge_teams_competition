@@ -625,6 +625,7 @@
     "matchFallback": "Wedstrijd",
     "submitted": "Ingediend {datetime}",
     "submittedBy": "Ingediend door {name}",
+    "submittedByWithEmail": "Ingediend door {name} ({email})",
     "submittedByUnknown": "Indiener onbekend",
     "requesterEmail": "E-mail",
     "requesterPhone": "Telefoon",

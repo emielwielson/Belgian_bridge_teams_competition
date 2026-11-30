@@ -626,6 +626,7 @@
     "matchFallback": "Match",
     "submitted": "Submitted {datetime}",
     "submittedBy": "Submitted by {name}",
+    "submittedByWithEmail": "Submitted by {name} ({email})",
     "submittedByUnknown": "Submitter unknown",
     "requesterEmail": "Email",
     "requesterPhone": "Phone",

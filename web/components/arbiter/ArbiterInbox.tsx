@@ -429,6 +429,17 @@ export function ArbiterInbox({
     return "font-medium text-amber-700";
   }
 
+  function submittedByLabel(requester: RequesterContact | null): string {
+    if (!requester) return t("submittedByUnknown");
+    if (requester.email) {
+      return t("submittedByWithEmail", {
+        name: requester.name,
+        email: requester.email,
+      });
+    }
+    return t("submittedBy", { name: requester.name });
+  }
+
   const filterOptions: { value: StatusFilter; label: string }[] = [
     { value: "open", label: t("filterOpen") },
     { value: "resolved", label: t("filterResolved") },
@@ -539,9 +550,7 @@ export function ArbiterInbox({
                       ) : null}
                     </span>
                     <span className="mt-1 block text-sm text-zinc-700">
-                      {r.requester
-                        ? t("submittedBy", { name: r.requester.name })
-                        : t("submittedByUnknown")}
+                      {submittedByLabel(r.requester)}
                     </span>
                     <span className="mt-1 block text-sm text-zinc-700">
                       {r.assigned_arbiter_email
@@ -561,30 +570,25 @@ export function ArbiterInbox({
                   >
                     <div>
                       <p className="text-sm font-medium text-zinc-900">
-                        {r.requester
-                          ? t("submittedBy", { name: r.requester.name })
-                          : t("submittedByUnknown")}
+                        {submittedByLabel(r.requester)}
                       </p>
+                      {r.requester?.email ? (
+                        <p className="mt-1 text-sm">
+                          <span className="font-medium text-zinc-500">
+                            {t("requesterEmail")}:{" "}
+                          </span>
+                          <a
+                            href={`mailto:${r.requester.email}`}
+                            className="text-zinc-900 hover:text-emerald-800 hover:underline"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            {r.requester.email}
+                          </a>
+                        </p>
+                      ) : null}
                       {r.requester &&
-                      (r.requester.email ||
-                        r.requester.phone ||
-                        r.requester.mobile_phone) ? (
+                      (r.requester.phone || r.requester.mobile_phone) ? (
                         <dl className="mt-2 space-y-1.5 text-sm">
-                          {r.requester.email ? (
-                            <div>
-                              <dt className="font-medium text-zinc-500">
-                                {t("requesterEmail")}
-                              </dt>
-                              <dd className="mt-0.5">
-                                <a
-                                  href={`mailto:${r.requester.email}`}
-                                  className="text-zinc-900 hover:text-emerald-800 hover:underline"
-                                >
-                                  {r.requester.email}
-                                </a>
-                              </dd>
-                            </div>
-                          ) : null}
                           {r.requester.phone ? (
                             <div>
                               <dt className="font-medium text-zinc-500">
