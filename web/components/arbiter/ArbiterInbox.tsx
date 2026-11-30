@@ -45,6 +45,13 @@ type AssignableArbiter = {
   email: string | null;
 };
 
+type RequesterContact = {
+  name: string;
+  email: string | null;
+  phone: string | null;
+  mobile_phone: string | null;
+};
+
 type InboxRequest = {
   id: string;
   match_id: string;
@@ -52,6 +59,8 @@ type InboxRequest = {
   status: string;
   created_at: string;
   attachments: InboxAttachment[];
+  submitted_by: string | null;
+  requester: RequesterContact | null;
   assigned_arbiter_id: string | null;
   assigned_arbiter_email: string | null;
   ruling_signed_url?: string | null;
@@ -530,6 +539,11 @@ export function ArbiterInbox({
                       ) : null}
                     </span>
                     <span className="mt-1 block text-sm text-zinc-700">
+                      {r.requester
+                        ? t("submittedBy", { name: r.requester.name })
+                        : t("submittedByUnknown")}
+                    </span>
+                    <span className="mt-1 block text-sm text-zinc-700">
                       {r.assigned_arbiter_email
                         ? t("assignedTo", { email: r.assigned_arbiter_email })
                         : t("unassigned")}
@@ -545,6 +559,66 @@ export function ArbiterInbox({
                     id={panelId}
                     className="flex flex-col gap-4 border-t border-zinc-200 px-4 pb-4 pt-3"
                   >
+                    <div>
+                      <p className="text-sm font-medium text-zinc-900">
+                        {r.requester
+                          ? t("submittedBy", { name: r.requester.name })
+                          : t("submittedByUnknown")}
+                      </p>
+                      {r.requester &&
+                      (r.requester.email ||
+                        r.requester.phone ||
+                        r.requester.mobile_phone) ? (
+                        <dl className="mt-2 space-y-1.5 text-sm">
+                          {r.requester.email ? (
+                            <div>
+                              <dt className="font-medium text-zinc-500">
+                                {t("requesterEmail")}
+                              </dt>
+                              <dd className="mt-0.5">
+                                <a
+                                  href={`mailto:${r.requester.email}`}
+                                  className="text-zinc-900 hover:text-emerald-800 hover:underline"
+                                >
+                                  {r.requester.email}
+                                </a>
+                              </dd>
+                            </div>
+                          ) : null}
+                          {r.requester.phone ? (
+                            <div>
+                              <dt className="font-medium text-zinc-500">
+                                {t("requesterPhone")}
+                              </dt>
+                              <dd className="mt-0.5">
+                                <a
+                                  href={`tel:${r.requester.phone}`}
+                                  className="text-zinc-900 hover:text-emerald-800 hover:underline"
+                                >
+                                  {r.requester.phone}
+                                </a>
+                              </dd>
+                            </div>
+                          ) : null}
+                          {r.requester.mobile_phone ? (
+                            <div>
+                              <dt className="font-medium text-zinc-500">
+                                {t("requesterMobilePhone")}
+                              </dt>
+                              <dd className="mt-0.5">
+                                <a
+                                  href={`tel:${r.requester.mobile_phone}`}
+                                  className="text-zinc-900 hover:text-emerald-800 hover:underline"
+                                >
+                                  {r.requester.mobile_phone}
+                                </a>
+                              </dd>
+                            </div>
+                          ) : null}
+                        </dl>
+                      ) : null}
+                    </div>
+
                     <div>
                       <p className="text-sm font-medium text-zinc-900">
                         {t("descriptionLabel")}

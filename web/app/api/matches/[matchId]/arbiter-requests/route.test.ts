@@ -129,7 +129,7 @@ describe("/api/matches/[matchId]/arbiter-requests", () => {
       ["arbiter/match-1/file.pdf"],
     );
     expect(sendArbiterRequestCreatedEmail).toHaveBeenCalledWith(
-      { matchId: "match-1" },
+      { matchId: "match-1", requestId: "req-1" },
       "en",
     );
     expect(revalidateStandingsForGroup).toHaveBeenCalledWith(

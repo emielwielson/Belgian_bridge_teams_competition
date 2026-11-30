@@ -53,7 +53,11 @@ export async function POST(request: Request, { params }: Params) {
       return jsonErrorCode(ErrorCodes.api.imagePathRequired, 400);
     }
 
-    await createArbiterRequest(supabase, matchId, imagePaths);
+    const requestId = await createArbiterRequest(
+      supabase,
+      matchId,
+      imagePaths,
+    );
 
     const { state } = await loadMatchArbiterRequestsForUser(supabase, matchId);
 
@@ -67,7 +71,7 @@ export async function POST(request: Request, { params }: Params) {
     }
 
     const locale = await getLocale();
-    await sendArbiterRequestCreatedEmail({ matchId }, locale);
+    await sendArbiterRequestCreatedEmail({ matchId, requestId }, locale);
 
     return jsonOk({ state });
   } catch (err) {

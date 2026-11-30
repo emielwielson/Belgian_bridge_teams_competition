@@ -13,6 +13,7 @@ import {
   type CompetitionKindCode,
 } from "@/lib/auth/competition-scope";
 import { requireRoles } from "@/lib/auth/route-auth";
+import { loadRequesterContacts } from "@/lib/auth/requester-contact";
 import type { InboxMatchContext } from "@/lib/competition/arbiter-request";
 import { loadGroupScoringContext } from "@/lib/competition/match-scoring-context";
 import { createOperationalSignedUrl } from "@/lib/files/operational-file-storage";
@@ -208,6 +209,7 @@ export async function GET(request: Request) {
         image_path,
         status,
         created_at,
+        submitted_by,
         assigned_arbiter_id,
         assigned_at,
         attachments:arbiter_request_attachments (
@@ -252,6 +254,11 @@ export async function GET(request: Request) {
     const emailByUserId = new Map(
       assignableArbiters.map((a) => [a.userId, a.email] as const),
     );
+
+    const submitterIds = scopedRows
+      .map((row) => (row.submitted_by as string | null) ?? null)
+      .filter((id): id is string => Boolean(id));
+    const requesterByUserId = await loadRequesterContacts(service, submitterIds);
 
     const requests = await Promise.all(
       scopedRows.map(async (row) => {
@@ -301,6 +308,11 @@ export async function GET(request: Request) {
             )
           : null;
 
+        const submittedBy = (row.submitted_by as string | null) ?? null;
+        const requester = submittedBy
+          ? (requesterByUserId.get(submittedBy) ?? null)
+          : null;
+
         return {
           id: row.id,
           match_id: row.match_id,
@@ -309,6 +321,8 @@ export async function GET(request: Request) {
           attachments,
           status: row.status,
           created_at: row.created_at,
+          submitted_by: submittedBy,
+          requester,
           assigned_arbiter_id: assignedArbiterId,
           assigned_at: (row.assigned_at as string | null) ?? null,
           assigned_arbiter_email: assignedArbiterEmail,

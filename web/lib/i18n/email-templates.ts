@@ -365,15 +365,53 @@ export function buildLocationChangeDecisionEmail(
   return { subject, bodyText, bodyHtml };
 }
 
-export type ArbiterRequestCreatedEmailBuildContext = {
-  matchId: string;
-  round?: number;
-  homeTeamName?: string;
-  awayTeamName?: string;
-  matchUrl: string;
-  loginUrl: string;
-  inboxUrl: string;
+export type ArbiterRequesterContactFields = {
+  requesterName?: string | null;
+  requesterEmail?: string | null;
+  requesterPhone?: string | null;
+  requesterMobilePhone?: string | null;
 };
+
+export type ArbiterRequestCreatedEmailBuildContext =
+  ArbiterRequesterContactFields & {
+    matchId: string;
+    round?: number;
+    homeTeamName?: string;
+    awayTeamName?: string;
+    matchUrl: string;
+    loginUrl: string;
+    inboxUrl: string;
+  };
+
+function buildArbiterRequesterContactBlock(
+  ctx: ArbiterRequesterContactFields,
+  { t }: Pick<EmailTemplateContext, "t">,
+): { textLines: string[]; htmlBlock: string } {
+  const name = ctx.requesterName?.trim();
+  if (!name) {
+    return { textLines: [], htmlBlock: "" };
+  }
+
+  const email = ctx.requesterEmail?.trim()
+    ? ctx.requesterEmail.trim()
+    : t("arbiterRequestCreated.emailUnavailable");
+  const lines = [
+    t("arbiterRequestCreated.submittedBy", { name, email }),
+  ];
+  const phone = ctx.requesterPhone?.trim();
+  if (phone) {
+    lines.push(t("arbiterRequestCreated.phone", { phone }));
+  }
+  const mobile = ctx.requesterMobilePhone?.trim();
+  if (mobile) {
+    lines.push(t("arbiterRequestCreated.mobilePhone", { phone: mobile }));
+  }
+
+  return {
+    textLines: ["", ...lines, ""],
+    htmlBlock: `<p>${lines.join("<br>")}</p>`,
+  };
+}
 
 export function buildArbiterRequestCreatedEmail(
   ctx: ArbiterRequestCreatedEmailBuildContext,
@@ -391,12 +429,13 @@ export function buildArbiterRequestCreatedEmail(
       : t("arbiterRequestCreated.matchFallback", { matchId: ctx.matchId });
 
   const subject = t("arbiterRequestCreated.subject", { matchLine });
+  const requesterBlock = buildArbiterRequesterContactBlock(ctx, { t });
 
   const bodyText = [
     t("arbiterRequestCreated.bodyIntro"),
     "",
     matchLine,
-    "",
+    ...requesterBlock.textLines,
     t("arbiterRequestCreated.arbiterInbox", { url: ctx.inboxUrl }),
     t("arbiterRequestCreated.match", { url: ctx.matchUrl }),
     t("arbiterRequestCreated.loginFirst", { url: ctx.loginUrl }),
@@ -405,6 +444,7 @@ export function buildArbiterRequestCreatedEmail(
   const bodyHtml = [
     `<p>${t("arbiterRequestCreated.bodyIntro")}</p>`,
     `<p><strong>${matchLine}</strong></p>`,
+    requesterBlock.htmlBlock,
     `<p><a href="${ctx.inboxUrl}">${t("arbiterRequestCreated.openInbox")}</a> · `,
     `<a href="${ctx.matchUrl}">${t("arbiterRequestCreated.viewMatch")}</a><br>`,
     `<a href="${ctx.loginUrl}">${t("arbiterRequestCreated.loginFirstLink")}</a></p>`,
@@ -482,14 +522,15 @@ export function buildArbiterRequestResolvedEmail(
   return { subject, bodyText, bodyHtml };
 }
 
-export type ArbiterRequestAssignedEmailBuildContext = {
-  round: number;
-  homeTeamName: string;
-  awayTeamName: string;
-  matchUrl: string;
-  loginUrl: string;
-  inboxUrl: string;
-};
+export type ArbiterRequestAssignedEmailBuildContext =
+  ArbiterRequesterContactFields & {
+    round: number;
+    homeTeamName: string;
+    awayTeamName: string;
+    matchUrl: string;
+    loginUrl: string;
+    inboxUrl: string;
+  };
 
 export function buildArbiterRequestAssignedEmail(
   ctx: ArbiterRequestAssignedEmailBuildContext,
@@ -502,12 +543,13 @@ export function buildArbiterRequestAssignedEmail(
   });
 
   const subject = t("arbiterRequestAssigned.subject", { matchLine });
+  const requesterBlock = buildArbiterRequesterContactBlock(ctx, { t });
 
   const bodyText = [
     t("arbiterRequestAssigned.bodyIntro"),
     "",
     matchLine,
-    "",
+    ...requesterBlock.textLines,
     t("arbiterRequestAssigned.arbiterInbox", { url: ctx.inboxUrl }),
     t("arbiterRequestAssigned.match", { url: ctx.matchUrl }),
     t("arbiterRequestAssigned.loginFirst", { url: ctx.loginUrl }),
@@ -516,6 +558,7 @@ export function buildArbiterRequestAssignedEmail(
   const bodyHtml = [
     `<p>${t("arbiterRequestAssigned.bodyIntro")}</p>`,
     `<p><strong>${matchLine}</strong></p>`,
+    requesterBlock.htmlBlock,
     `<p><a href="${ctx.inboxUrl}">${t("arbiterRequestAssigned.openInbox")}</a> · `,
     `<a href="${ctx.matchUrl}">${t("arbiterRequestAssigned.viewMatch")}</a><br>`,
     `<a href="${ctx.loginUrl}">${t("arbiterRequestAssigned.loginFirstLink")}</a></p>`,

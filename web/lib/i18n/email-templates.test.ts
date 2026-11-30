@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildArbiterRequestAssignedEmail,
+  buildArbiterRequestCreatedEmail,
   buildLocationChangeProposedEmail,
   buildPostponementProposedEmail,
   loadEmailTemplateContext,
@@ -58,5 +60,51 @@ describe("workflow email templates", () => {
     );
 
     expect(bodyText).toContain("Requesting captain: Jan Janssens (email not on file)");
+  });
+
+  it("includes requester contact in arbiter request created email", async () => {
+    const ctx = await loadEmailTemplateContext("en");
+    const { bodyText, bodyHtml } = buildArbiterRequestCreatedEmail(
+      {
+        matchId: "m1",
+        round: 5,
+        homeTeamName: "Home FC",
+        awayTeamName: "Away FC",
+        matchUrl: "https://app.example.com/matches/m1",
+        loginUrl: "https://app.example.com/login",
+        inboxUrl: "https://app.example.com/arbiter",
+        requesterName: "Jan Submitter",
+        requesterEmail: "jan@example.com",
+        requesterPhone: "02 111",
+        requesterMobilePhone: "0471",
+      },
+      ctx,
+    );
+
+    expect(bodyText).toContain("Submitted by: Jan Submitter (jan@example.com)");
+    expect(bodyText).toContain("Phone: 02 111");
+    expect(bodyText).toContain("Mobile: 0471");
+    expect(bodyHtml).toContain("jan@example.com");
+  });
+
+  it("includes requester contact in arbiter request assigned email", async () => {
+    const ctx = await loadEmailTemplateContext("en");
+    const { bodyText } = buildArbiterRequestAssignedEmail(
+      {
+        round: 5,
+        homeTeamName: "Home FC",
+        awayTeamName: "Away FC",
+        matchUrl: "https://app.example.com/matches/m1",
+        loginUrl: "https://app.example.com/login",
+        inboxUrl: "https://app.example.com/arbiter",
+        requesterName: "Jan Submitter",
+        requesterEmail: null,
+      },
+      ctx,
+    );
+
+    expect(bodyText).toContain(
+      "Submitted by: Jan Submitter (email not on file)",
+    );
   });
 });

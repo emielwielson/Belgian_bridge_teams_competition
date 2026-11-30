@@ -73,10 +73,28 @@ function mockServiceClient() {
                     match_id: "m1",
                     description: null,
                     assigned_arbiter_id: "assigned-1",
+                    submitted_by: "submitter-1",
                   },
                   error: null,
                 }),
             }),
+          }),
+        };
+      }
+      if (table === "user_profiles") {
+        return {
+          select: () => ({
+            in: () =>
+              Promise.resolve({
+                data: [
+                  {
+                    user_id: "submitter-1",
+                    display_name: "Jan Submitter",
+                    active_player_id: "player-1",
+                  },
+                ],
+                error: null,
+              }),
           }),
         };
       }
@@ -136,20 +154,42 @@ function mockServiceClient() {
       }
       if (table === "player_auth_links") {
         return {
-          select: () => ({
-            eq: (_col: string, playerId: string) => ({
-              limit: () =>
-                Promise.resolve({
-                  data:
-                    playerId === "cap-1"
-                      ? [{ auth_user_id: "captain-user-1" }]
-                      : playerId === "cap-2"
-                        ? [{ auth_user_id: "captain-user-2" }]
-                        : [],
-                  error: null,
-                }),
-            }),
-          }),
+          select: (cols?: string) => {
+            if (typeof cols === "string" && cols.includes("player:players")) {
+              return {
+                in: () =>
+                  Promise.resolve({
+                    data: [
+                      {
+                        auth_user_id: "submitter-1",
+                        player: {
+                          id: "player-1",
+                          name: "Jan Submitter",
+                          email: "submitter-player@example.com",
+                          phone: "02 111",
+                          mobile_phone: "0471 11 11 11",
+                        },
+                      },
+                    ],
+                    error: null,
+                  }),
+              };
+            }
+            return {
+              eq: (_col: string, playerId: string) => ({
+                limit: () =>
+                  Promise.resolve({
+                    data:
+                      playerId === "cap-1"
+                        ? [{ auth_user_id: "captain-user-1" }]
+                        : playerId === "cap-2"
+                          ? [{ auth_user_id: "captain-user-2" }]
+                          : [],
+                    error: null,
+                  }),
+              }),
+            };
+          },
         };
       }
       throw new Error(`unexpected table ${table}`);
@@ -163,6 +203,7 @@ function mockServiceClient() {
             "assigned-1": "assigned@example.com",
             "captain-user-1": "home-captain@example.com",
             "captain-user-2": "away-captain@example.com",
+            "submitter-1": "submitter@example.com",
           };
           const email = emails[userId];
           return Promise.resolve({
@@ -189,7 +230,10 @@ describe("arbiter-request-email", () => {
   });
 
   it("sends created email to managers and chief only", async () => {
-    await sendArbiterRequestCreatedEmail({ matchId: "m1" }, "en");
+    await sendArbiterRequestCreatedEmail(
+      { matchId: "m1", requestId: "req-1" },
+      "en",
+    );
 
     expect(sendResendEmail).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -206,6 +250,11 @@ describe("arbiter-request-email", () => {
     expect(params.to).not.toContain("home-captain@example.com");
     expect(params.to).not.toContain("away-captain@example.com");
     expect(params.to).not.toContain("assigned@example.com");
+    expect(params.text).toContain(
+      "Submitted by: Jan Submitter (submitter@example.com)",
+    );
+    expect(params.text).toContain("Phone: 02 111");
+    expect(params.text).toContain("Mobile: 0471 11 11 11");
   });
 
   it("sends assigned email to the assigned arbiter only", async () => {
@@ -220,6 +269,10 @@ describe("arbiter-request-email", () => {
         competitionKind: "wallonia",
         logLabel: "arbiter_request_assigned",
       }),
+    );
+    const params = vi.mocked(sendResendEmail).mock.calls[0][0];
+    expect(params.text).toContain(
+      "Submitted by: Jan Submitter (submitter@example.com)",
     );
   });
 

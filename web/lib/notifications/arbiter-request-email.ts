@@ -1,8 +1,10 @@
+import { loadRequesterContact } from "@/lib/auth/requester-contact";
 import {
   buildArbiterRequestAssignedEmail,
   buildArbiterRequestCreatedEmail,
   buildArbiterRequestResolvedEmail,
   loadEmailTemplateContext,
+  type ArbiterRequesterContactFields,
 } from "@/lib/i18n/email-templates";
 import { createServiceClient } from "@/lib/supabase/server-client";
 import { loadMatchCompetitionKind } from "./match-competition-kind";
@@ -11,6 +13,7 @@ import { sendResendEmail } from "./resend-email";
 
 export type ArbiterRequestCreatedEmailContext = {
   matchId: string;
+  requestId: string;
 };
 
 export type ArbiterRequestAssignedEmailContext = {
@@ -236,6 +239,18 @@ async function loadMatchSummary(
   };
 }
 
+function toRequesterEmailFields(
+  requester: Awaited<ReturnType<typeof loadRequesterContact>>,
+): ArbiterRequesterContactFields {
+  if (!requester) return {};
+  return {
+    requesterName: requester.name,
+    requesterEmail: requester.email,
+    requesterPhone: requester.phone,
+    requesterMobilePhone: requester.mobile_phone,
+  };
+}
+
 export async function sendArbiterRequestCreatedEmail(
   ctx: ArbiterRequestCreatedEmailContext,
   locale?: string | null,
@@ -243,11 +258,13 @@ export async function sendArbiterRequestCreatedEmail(
   const to = await loadCreatedRecipients(ctx.matchId);
   if (to.length === 0) return;
 
-  const [emailContext, summary, competitionKind] = await Promise.all([
-    loadEmailTemplateContext(locale),
-    loadMatchSummary(ctx.matchId, locale),
-    loadMatchCompetitionKind(ctx.matchId),
-  ]);
+  const [emailContext, summary, competitionKind, requesterFields] =
+    await Promise.all([
+      loadEmailTemplateContext(locale),
+      loadMatchSummary(ctx.matchId, locale),
+      loadMatchCompetitionKind(ctx.matchId),
+      loadRequesterFieldsForRequest(ctx.requestId),
+    ]);
   const baseUrl = getAppBaseUrl();
   const matchUrl = `${baseUrl}/matches/${ctx.matchId}`;
   const loginUrl = loginThenMatchUrl(ctx.matchId);
@@ -262,6 +279,7 @@ export async function sendArbiterRequestCreatedEmail(
       matchUrl,
       loginUrl,
       inboxUrl,
+      ...requesterFields,
     },
     emailContext,
   );
@@ -276,6 +294,20 @@ export async function sendArbiterRequestCreatedEmail(
   });
 }
 
+async function loadRequesterFieldsForRequest(
+  requestId: string,
+): Promise<ArbiterRequesterContactFields> {
+  const supabase = createServiceClient();
+  const { data: row, error } = await supabase
+    .from("arbiter_requests")
+    .select("submitted_by")
+    .eq("id", requestId)
+    .maybeSingle();
+  if (error || !row?.submitted_by) return {};
+  const requester = await loadRequesterContact(supabase, row.submitted_by);
+  return toRequesterEmailFields(requester);
+}
+
 async function loadArbiterRequestSummary(
   requestId: string,
   locale?: string | null,
@@ -286,11 +318,12 @@ async function loadArbiterRequestSummary(
   awayTeamName: string;
   description: string | null;
   assignedArbiterId: string | null;
+  submittedBy: string | null;
 } | null> {
   const supabase = createServiceClient();
   const { data: row, error } = await supabase
     .from("arbiter_requests")
-    .select("match_id, description, assigned_arbiter_id")
+    .select("match_id, description, assigned_arbiter_id, submitted_by")
     .eq("id", requestId)
     .maybeSingle();
   if (error || !row) return null;
@@ -305,6 +338,7 @@ async function loadArbiterRequestSummary(
     awayTeamName: match.awayTeamName,
     description: row.description?.trim() ? row.description : null,
     assignedArbiterId: row.assigned_arbiter_id ?? null,
+    submittedBy: row.submitted_by ?? null,
   };
 }
 
@@ -315,10 +349,12 @@ export async function sendArbiterRequestAssignedEmail(
   const summary = await loadArbiterRequestSummary(ctx.requestId, locale);
   if (!summary) return;
 
-  const [to, emailContext, competitionKind] = await Promise.all([
+  const supabase = createServiceClient();
+  const [to, emailContext, competitionKind, requester] = await Promise.all([
     loadAssignedArbiterEmail(ctx.assignedArbiterId),
     loadEmailTemplateContext(locale),
     loadMatchCompetitionKind(summary.matchId),
+    loadRequesterContact(supabase, summary.submittedBy),
   ]);
   if (to.length === 0) return;
 
@@ -335,6 +371,7 @@ export async function sendArbiterRequestAssignedEmail(
       matchUrl,
       loginUrl,
       inboxUrl,
+      ...toRequesterEmailFields(requester),
     },
     emailContext,
   );
