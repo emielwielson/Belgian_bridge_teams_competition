@@ -37,6 +37,25 @@ function pickPlayer(
   return links.find((l) => l.player != null)?.player ?? null;
 }
 
+/** Look up auth emails for many users concurrently (admin API has no batch get). */
+export async function loadAuthEmails(
+  service: SupabaseClient,
+  userIds: string[],
+): Promise<Map<string, string | null>> {
+  const uniqueIds = [...new Set(userIds.filter(Boolean))];
+  const entries = await Promise.all(
+    uniqueIds.map(async (userId) => {
+      try {
+        const { data } = await service.auth.admin.getUserById(userId);
+        return [userId, trimOrNull(data.user?.email)] as const;
+      } catch {
+        return [userId, null] as const;
+      }
+    }),
+  );
+  return new Map(entries);
+}
+
 /**
  * Resolve name/email/phone for auth users (e.g. arbiter request submitters).
  * Prefers profile display_name, then linked player, then auth email.
@@ -44,16 +63,34 @@ function pickPlayer(
 export async function loadRequesterContacts(
   service: SupabaseClient,
   userIds: string[],
+  options?: { authEmails?: Map<string, string | null> },
 ): Promise<Map<string, RequesterContact>> {
   const uniqueIds = [...new Set(userIds.filter(Boolean))];
   const result = new Map<string, RequesterContact>();
   if (uniqueIds.length === 0) return result;
 
-  const { data: profiles, error: profileError } = await service
-    .from("user_profiles")
-    .select("user_id, display_name, active_player_id")
-    .in("user_id", uniqueIds);
+  const missingEmailIds = uniqueIds.filter(
+    (id) => !options?.authEmails?.has(id),
+  );
+  const [
+    { data: profiles, error: profileError },
+    { data: linkRows, error: linkError },
+    fetchedEmails,
+  ] = await Promise.all([
+    service
+      .from("user_profiles")
+      .select("user_id, display_name, active_player_id")
+      .in("user_id", uniqueIds),
+    service
+      .from("player_auth_links")
+      .select(
+        "auth_user_id, player:players(id, name, email, phone, mobile_phone)",
+      )
+      .in("auth_user_id", uniqueIds),
+    loadAuthEmails(service, missingEmailIds),
+  ]);
   if (profileError) throw profileError;
+  if (linkError) throw linkError;
 
   const profileByUser = new Map(
     (profiles ?? []).map((p) => [
@@ -64,14 +101,6 @@ export async function loadRequesterContacts(
       },
     ]),
   );
-
-  const { data: linkRows, error: linkError } = await service
-    .from("player_auth_links")
-    .select(
-      "auth_user_id, player:players(id, name, email, phone, mobile_phone)",
-    )
-    .in("auth_user_id", uniqueIds);
-  if (linkError) throw linkError;
 
   const linksByUser = new Map<string, Array<{ player: PlayerRow | null }>>();
   for (const row of linkRows ?? []) {
@@ -91,8 +120,8 @@ export async function loadRequesterContacts(
       profile?.activePlayerId ?? null,
     );
 
-    const { data: authData } = await service.auth.admin.getUserById(userId);
-    const authEmail = trimOrNull(authData.user?.email);
+    const authEmail =
+      options?.authEmails?.get(userId) ?? fetchedEmails.get(userId) ?? null;
 
     const playerName = player?.name?.trim()
       ? formatPersonName(player.name)

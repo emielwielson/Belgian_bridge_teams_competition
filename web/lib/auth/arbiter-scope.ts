@@ -180,6 +180,71 @@ export async function loadArbiterNavAccess(
   return resolveArbiterNavAccess({ roles, arbiterAccess, managedKinds });
 }
 
+export type ArbiterInboxAccessContext = {
+  roles: string[];
+  arbiterAccess: ArbiterAccess;
+  managed: ManagedCompetitionKinds | null;
+  nav: ArbiterNavAccess;
+};
+
+/**
+ * Load everything the league inbox needs to authorize a caller, once.
+ * Replaces chained assertArbiterInboxApiAccess / assertArbiterKindAccess /
+ * callerCanAssign lookups that each re-read the same scope tables.
+ */
+export async function loadArbiterInboxAccess(
+  supabase: SupabaseClient,
+  userId: string,
+  roles: string[],
+): Promise<ArbiterInboxAccessContext> {
+  const isManager =
+    roles.includes(ROLES.SYSTEM_ADMIN) ||
+    roles.includes(ROLES.COMPETITION_MANAGER);
+  const [arbiterAccess, managed] = await Promise.all([
+    getArbiterAccess(supabase, userId, roles),
+    isManager
+      ? getManagedCompetitionKinds(supabase, userId, roles)
+      : Promise.resolve(null),
+  ]);
+  const nav = resolveArbiterNavAccess({
+    roles,
+    arbiterAccess,
+    managedKinds: managed
+      ? orderArbiterInboxKinds(managed.kindCodes)
+      : undefined,
+  });
+  return { roles, arbiterAccess, managed, nav };
+}
+
+export type ArbiterKindPermissions = {
+  canOpen: boolean;
+  canAssign: boolean;
+  canCancel: boolean;
+};
+
+/** Pure: what the caller may do in one competition-kind inbox. */
+export function resolveArbiterKindPermissions(
+  ctx: Pick<ArbiterInboxAccessContext, "roles" | "arbiterAccess" | "managed">,
+  kind: CompetitionKindCode,
+): ArbiterKindPermissions {
+  const { roles, arbiterAccess, managed } = ctx;
+  if (roles.includes(ROLES.SYSTEM_ADMIN)) {
+    return { canOpen: true, canAssign: true, canCancel: true };
+  }
+  if (roles.includes(ROLES.COMPETITION_MANAGER)) {
+    const manages = managed ? managesKindCode(managed, kind) : false;
+    return { canOpen: manages, canAssign: manages, canCancel: manages };
+  }
+  const canOpen =
+    hasArbiterInboxAccess(arbiterAccess) &&
+    arbiterCanAccessMatchKind(arbiterAccess, kind);
+  return {
+    canOpen,
+    canAssign: canOpen && arbiterAccess.chiefKinds.includes(kind),
+    canCancel: false,
+  };
+}
+
 export function managerCanGrantHonor(managed: ManagedCompetitionKinds): boolean {
   return managesKindCode(managed, COMPETITION_KIND_CODES.NATIONAL);
 }

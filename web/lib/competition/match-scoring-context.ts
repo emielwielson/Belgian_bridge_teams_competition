@@ -15,7 +15,7 @@ export type MatchScoringContext = GroupScoringContext & {
   misSeating: boolean;
 };
 
-type GroupRow = {
+export type GroupScoringRow = {
   id: string;
   division: {
     division_level_id: string;
@@ -61,7 +61,7 @@ function parseDivisionLevelCode(code: string): DivisionLevelCode {
   throw new Error(`Unknown division level code: ${code}`);
 }
 
-function parseScoringContextFromGroupRow(group: GroupRow): GroupScoringContext {
+export function parseScoringContextFromGroupRow(group: GroupScoringRow): GroupScoringContext {
   const division = first(group.division);
   if (!division) throw new Error("Group has no division");
 
@@ -112,7 +112,7 @@ export async function loadGroupScoringContext(
   if (error) throw error;
   if (!data) throw new Error("Group not found");
 
-  return parseScoringContextFromGroupRow(data as GroupRow);
+  return parseScoringContextFromGroupRow(data as GroupScoringRow);
 }
 
 export async function loadMatchScoringContext(

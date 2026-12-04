@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   arbiterKindHref,
@@ -9,17 +10,27 @@ import {
 import type { CompetitionKindCode } from "@/lib/auth/competition-scope";
 
 type Props = {
-  active: CompetitionKindCode | "honor";
+  /** Omit to derive the active tab from the URL (persistent layouts). */
+  active?: CompetitionKindCode | "honor";
   kinds?: CompetitionKindCode[];
   showHonor?: boolean;
 };
 
 export function ArbiterNav({
-  active,
+  active: activeProp,
   kinds = [],
   showHonor = true,
 }: Props) {
   const t = useTranslations("arbiter.nav");
+  const pathname = usePathname();
+  const segment = pathname.split("/")[2] ?? "";
+  const active =
+    activeProp ??
+    (segment === "honor"
+      ? "honor"
+      : isCompetitionKindCode(segment)
+        ? segment
+        : undefined);
 
   const linkClass = (isActive: boolean) =>
     isActive

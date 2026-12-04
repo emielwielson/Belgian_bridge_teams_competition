@@ -6,6 +6,7 @@ import {
   hasArbiterInboxAccess,
   isCompetitionKindCode,
   orderArbiterInboxKinds,
+  resolveArbiterKindPermissions,
   resolveArbiterNavAccess,
   type ArbiterAccess,
 } from "./arbiter-scope";
@@ -130,5 +131,56 @@ describe("resolveArbiterNavAccess", () => {
         arbiterAccess: access({ kinds: [], honor: false, inbox: false }),
       }),
     ).toEqual({ kinds: [], showHonor: false, href: null });
+  });
+});
+
+describe("resolveArbiterKindPermissions", () => {
+  const none = access({ kinds: [], honor: false });
+
+  it("gives admins everything", () => {
+    expect(
+      resolveArbiterKindPermissions(
+        { roles: [ROLES.SYSTEM_ADMIN], arbiterAccess: none, managed: null },
+        "wallonia",
+      ),
+    ).toEqual({ canOpen: true, canAssign: true, canCancel: true });
+  });
+
+  it("limits managers to managed kinds", () => {
+    const managed = {
+      isGlobal: false as const,
+      kindIds: ["k1"],
+      kindCodes: ["flanders" as const],
+    };
+    const ctx = {
+      roles: [ROLES.COMPETITION_MANAGER],
+      arbiterAccess: none,
+      managed,
+    };
+    expect(resolveArbiterKindPermissions(ctx, "flanders")).toEqual({
+      canOpen: true,
+      canAssign: true,
+      canCancel: true,
+    });
+    expect(resolveArbiterKindPermissions(ctx, "national").canOpen).toBe(false);
+  });
+
+  it("lets scoped arbiters open, and only chiefs assign", () => {
+    const ctx = {
+      roles: [ROLES.ARBITER],
+      arbiterAccess: access({
+        kinds: ["national", "flanders"],
+        chiefKinds: ["flanders"],
+        honor: false,
+      }),
+      managed: null,
+    };
+    expect(resolveArbiterKindPermissions(ctx, "national")).toEqual({
+      canOpen: true,
+      canAssign: false,
+      canCancel: false,
+    });
+    expect(resolveArbiterKindPermissions(ctx, "flanders").canAssign).toBe(true);
+    expect(resolveArbiterKindPermissions(ctx, "wallonia").canOpen).toBe(false);
   });
 });

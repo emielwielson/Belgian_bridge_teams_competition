@@ -60,6 +60,35 @@ export async function createOperationalSignedUrl(
   return data.signedUrl;
 }
 
+/**
+ * Sign many storage paths in one Storage API round trip.
+ * Paths that fail to sign map to null.
+ */
+export async function createOperationalSignedUrls(
+  supabase: SupabaseClient,
+  storagePaths: string[],
+  expiresInSeconds = 3600,
+): Promise<Map<string, string | null>> {
+  const unique = [...new Set(storagePaths.filter(Boolean))];
+  const result = new Map<string, string | null>();
+  if (unique.length === 0) return result;
+
+  const { data, error } = await supabase.storage
+    .from(OPERATIONAL_FILES_BUCKET)
+    .createSignedUrls(unique, expiresInSeconds);
+  if (error) {
+    for (const path of unique) result.set(path, null);
+    return result;
+  }
+  for (const row of data ?? []) {
+    if (row.path) result.set(row.path, row.error ? null : row.signedUrl);
+  }
+  for (const path of unique) {
+    if (!result.has(path)) result.set(path, null);
+  }
+  return result;
+}
+
 export type OperationalSignedUpload = {
   path: string;
   token: string;
