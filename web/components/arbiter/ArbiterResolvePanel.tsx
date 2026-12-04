@@ -25,7 +25,10 @@ import {
   warningFieldsToPayload,
   type WarningFieldsValue,
 } from "@/components/discipline/DisciplineWarningFields";
-import { FilePickerField, FILE_PICKER_ACCEPT } from "@/components/files/FilePickerField";
+import {
+  FilePickerField,
+  FILE_PICKER_ACCEPT,
+} from "@/components/files/FilePickerField";
 import type { ArbiterInboxRequest } from "@/lib/competition/arbiter-inbox-types";
 import type { InboxMatchContext } from "@/lib/competition/arbiter-request";
 import { uploadOperationalFileClient } from "@/lib/files/upload-operational-file-client";
@@ -40,12 +43,15 @@ export type ResolveDraft = {
   adjustScore: boolean;
   score: ScoreCorrectionValue | null;
   addPenalty: boolean;
-  penalty: PenaltyFieldsValue | null;
+  /** One entry per sanctioned team (e.g. both teams penalised). */
+  penalties: PenaltyFieldsValue[];
   addWarning: boolean;
-  warning: WarningFieldsValue | null;
+  warnings: WarningFieldsValue[];
 };
 
-export function emptyResolveDraft(match: InboxMatchContext | null): ResolveDraft {
+export function emptyResolveDraft(
+  match: InboxMatchContext | null,
+): ResolveDraft {
   const homeTeamId = match?.home_team?.id ?? "";
   return {
     file: null,
@@ -63,10 +69,107 @@ export function emptyResolveDraft(match: InboxMatchContext | null): ResolveDraft
         )
       : null,
     addPenalty: false,
-    penalty: homeTeamId ? emptyPenaltyFields(homeTeamId) : null,
+    penalties: homeTeamId ? [emptyPenaltyFields(homeTeamId)] : [],
     addWarning: false,
-    warning: homeTeamId ? emptyWarningFields(homeTeamId) : null,
+    warnings: homeTeamId ? [emptyWarningFields(homeTeamId)] : [],
   };
+}
+
+/** Next entry defaults to a team that has none yet (home, then away). */
+function nextTeamId(
+  used: { teamId: string }[],
+  homeTeamId: string,
+  awayTeamId: string,
+): string {
+  const taken = new Set(used.map((e) => e.teamId));
+  if (!taken.has(homeTeamId)) return homeTeamId;
+  if (!taken.has(awayTeamId)) return awayTeamId;
+  return homeTeamId;
+}
+
+/**
+ * Update one entry. With one entry per team, picking a team for one entry
+ * moves the other entry to the opposite team so both never target the same.
+ */
+function updateTeamEntry<T extends { teamId: string }>(
+  list: T[],
+  index: number,
+  value: T,
+  homeTeamId: string,
+  awayTeamId: string,
+): T[] {
+  const teamChanged = list[index]?.teamId !== value.teamId;
+  const otherTeamId = value.teamId === homeTeamId ? awayTeamId : homeTeamId;
+  return list.map((item, i) => {
+    if (i === index) return value;
+    if (teamChanged && list.length === 2) {
+      return { ...item, teamId: otherTeamId };
+    }
+    return item;
+  });
+}
+
+function EntryList<T>({
+  entries,
+  label,
+  addLabel,
+  removeLabel,
+  disabled,
+  onAdd,
+  onRemove,
+  render,
+}: {
+  entries: T[];
+  label: (n: number) => string;
+  addLabel: string;
+  removeLabel: string;
+  disabled: boolean;
+  onAdd: () => void;
+  onRemove: (index: number) => void;
+  render: (entry: T, index: number) => ReactNode;
+}) {
+  return (
+    <div className="space-y-3">
+      {entries.map((entry, index) => (
+        <div
+          key={index}
+          className={
+            entries.length > 1
+              ? "rounded-md border border-zinc-200 bg-zinc-50/60 p-3"
+              : undefined
+          }
+        >
+          {entries.length > 1 ? (
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                {label(index + 1)}
+              </span>
+              <button
+                type="button"
+                onClick={() => onRemove(index)}
+                disabled={disabled}
+                className="rounded px-1.5 py-0.5 text-xs font-medium text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 disabled:opacity-50"
+              >
+                {removeLabel}
+              </button>
+            </div>
+          ) : null}
+          {render(entry, index)}
+        </div>
+      ))}
+      {entries.length < 2 ? (
+        <button
+          type="button"
+          onClick={onAdd}
+          disabled={disabled}
+          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-emerald-800 hover:bg-emerald-50 disabled:opacity-50"
+        >
+          <span aria-hidden>+</span>
+          {addLabel}
+        </button>
+      ) : null}
+    </div>
+  );
 }
 
 function StepNumber({ n, done }: { n: number; done?: boolean }) {
@@ -102,7 +205,9 @@ function OptionCard({
   return (
     <div
       className={`rounded-lg border transition-colors ${
-        checked ? "border-emerald-600 bg-white shadow-sm" : "border-zinc-200 bg-white"
+        checked
+          ? "border-emerald-600 bg-white shadow-sm"
+          : "border-zinc-200 bg-white"
       }`}
     >
       <label
@@ -110,7 +215,9 @@ function OptionCard({
         className="flex cursor-pointer items-start justify-between gap-3 p-3"
       >
         <span>
-          <span className="block text-sm font-medium text-zinc-900">{title}</span>
+          <span className="block text-sm font-medium text-zinc-900">
+            {title}
+          </span>
           <span className="mt-0.5 block text-xs text-zinc-500">{hint}</span>
         </span>
         <span className="relative mt-0.5 inline-flex shrink-0">
@@ -200,7 +307,7 @@ export function ArbiterResolvePanel({
         fileInputKey: draft.fileInputKey + 1,
       });
       const code = e instanceof Error ? e.message : null;
-      onError((code ? translateApiError(code) : t("uploadRulingFailed")));
+      onError(code ? translateApiError(code) : t("uploadRulingFailed"));
     }
   }
 
@@ -213,10 +320,10 @@ export function ArbiterResolvePanel({
         return t("scoreFieldsIncomplete");
       }
     }
-    if (draft.addPenalty && draft.penalty && !isPenaltyFieldsComplete(draft.penalty)) {
+    if (draft.addPenalty && !draft.penalties.every(isPenaltyFieldsComplete)) {
       return t("penaltyFieldsIncomplete");
     }
-    if (draft.addWarning && draft.warning && !isWarningFieldsComplete(draft.warning)) {
+    if (draft.addWarning && !draft.warnings.every(isWarningFieldsComplete)) {
       return t("warningFieldsIncomplete");
     }
     return null;
@@ -240,11 +347,11 @@ export function ArbiterResolvePanel({
           m.allows_board_choice,
         );
       }
-      if (draft.addPenalty && draft.penalty) {
-        payload.penalties = [penaltyFieldsToPayload(draft.penalty)];
+      if (draft.addPenalty && draft.penalties.length > 0) {
+        payload.penalties = draft.penalties.map(penaltyFieldsToPayload);
       }
-      if (draft.addWarning && draft.warning) {
-        payload.warnings = [warningFieldsToPayload(draft.warning)];
+      if (draft.addWarning && draft.warnings.length > 0) {
+        payload.warnings = draft.warnings.map(warningFieldsToPayload);
       }
       const res = await fetch(`/api/arbiter/requests/${request.id}/resolve`, {
         method: "POST",
@@ -253,7 +360,9 @@ export function ArbiterResolvePanel({
       });
       const body = await res.json();
       if (!res.ok) {
-        throw new Error((body.error ? translateApiError(body.error) : t("resolveFailed")));
+        throw new Error(
+          body.error ? translateApiError(body.error) : t("resolveFailed"),
+        );
       }
       onDraftClear();
       await onMutated(t("resolvedSuccess"), {
@@ -275,7 +384,9 @@ export function ArbiterResolvePanel({
       });
       const body = await res.json();
       if (!res.ok) {
-        throw new Error((body.error ? translateApiError(body.error) : t("cancelFailed")));
+        throw new Error(
+          body.error ? translateApiError(body.error) : t("cancelFailed"),
+        );
       }
       setConfirmCancel(false);
       onDraftClear();
@@ -288,14 +399,17 @@ export function ArbiterResolvePanel({
     }
   }
 
-  const canResolve = Boolean(draft.uploadedPath) && !draft.uploading && !disabled;
+  const canResolve =
+    Boolean(draft.uploadedPath) && !draft.uploading && !disabled;
 
   return (
     <div className="space-y-5">
       <div className="flex gap-3">
         <StepNumber n={1} done={Boolean(draft.uploadedPath)} />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-zinc-900">{t("resolveStepUpload")}</p>
+          <p className="text-sm font-medium text-zinc-900">
+            {t("resolveStepUpload")}
+          </p>
           <p className="mt-0.5 text-xs text-zinc-500">{t("resolveHint")}</p>
           <div className="mt-3">
             <FilePickerField
@@ -326,13 +440,17 @@ export function ArbiterResolvePanel({
         <div className="flex gap-3">
           <StepNumber n={2} />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-zinc-900">{t("resolveStepExtras")}</p>
+            <p className="text-sm font-medium text-zinc-900">
+              {t("resolveStepExtras")}
+            </p>
             <div className="mt-3 space-y-2">
               {m?.played_at && draft.score ? (
                 <OptionCard
                   id={`adjust-score-${request.id}`}
                   checked={draft.adjustScore}
-                  onChange={(checked) => onDraftChange({ adjustScore: checked })}
+                  onChange={(checked) =>
+                    onDraftChange({ adjustScore: checked })
+                  }
                   disabled={disabled}
                   title={t("adjustScore")}
                   hint={t("adjustScoreHint")}
@@ -349,7 +467,7 @@ export function ArbiterResolvePanel({
                   />
                 </OptionCard>
               ) : null}
-              {draft.penalty ? (
+              {draft.penalties.length > 0 ? (
                 <OptionCard
                   id={`add-penalty-${request.id}`}
                   checked={draft.addPenalty}
@@ -358,17 +476,57 @@ export function ArbiterResolvePanel({
                   title={t("addPenalty")}
                   hint={t("addPenaltyHint")}
                 >
-                  <DisciplinePenaltyFields
-                    homeTeam={teams.homeTeam}
-                    awayTeam={teams.awayTeam}
-                    value={draft.penalty}
-                    onChange={(penalty) => onDraftChange({ penalty })}
+                  <EntryList
+                    entries={draft.penalties}
+                    label={(n) => t("penaltyN", { n })}
+                    addLabel={t("addAnotherPenalty")}
+                    removeLabel={t("removeEntry")}
                     disabled={disabled}
-                    idPrefix={`penalty-${request.id}`}
+                    onAdd={() =>
+                      onDraftChange({
+                        penalties: [
+                          ...draft.penalties,
+                          emptyPenaltyFields(
+                            nextTeamId(
+                              draft.penalties,
+                              teams.homeTeam.id,
+                              teams.awayTeam.id,
+                            ),
+                          ),
+                        ],
+                      })
+                    }
+                    onRemove={(index) =>
+                      onDraftChange({
+                        penalties: draft.penalties.filter(
+                          (_, i) => i !== index,
+                        ),
+                      })
+                    }
+                    render={(penalty, index) => (
+                      <DisciplinePenaltyFields
+                        homeTeam={teams.homeTeam}
+                        awayTeam={teams.awayTeam}
+                        value={penalty}
+                        onChange={(next) =>
+                          onDraftChange({
+                            penalties: updateTeamEntry(
+                              draft.penalties,
+                              index,
+                              next,
+                              teams.homeTeam.id,
+                              teams.awayTeam.id,
+                            ),
+                          })
+                        }
+                        disabled={disabled}
+                        idPrefix={`penalty-${request.id}-${index}`}
+                      />
+                    )}
                   />
                 </OptionCard>
               ) : null}
-              {draft.warning ? (
+              {draft.warnings.length > 0 ? (
                 <OptionCard
                   id={`add-warning-${request.id}`}
                   checked={draft.addWarning}
@@ -377,13 +535,51 @@ export function ArbiterResolvePanel({
                   title={t("addWarning")}
                   hint={t("addWarningHint")}
                 >
-                  <DisciplineWarningFields
-                    homeTeam={teams.homeTeam}
-                    awayTeam={teams.awayTeam}
-                    value={draft.warning}
-                    onChange={(warning) => onDraftChange({ warning })}
+                  <EntryList
+                    entries={draft.warnings}
+                    label={(n) => t("warningN", { n })}
+                    addLabel={t("addAnotherWarning")}
+                    removeLabel={t("removeEntry")}
                     disabled={disabled}
-                    idPrefix={`warning-${request.id}`}
+                    onAdd={() =>
+                      onDraftChange({
+                        warnings: [
+                          ...draft.warnings,
+                          emptyWarningFields(
+                            nextTeamId(
+                              draft.warnings,
+                              teams.homeTeam.id,
+                              teams.awayTeam.id,
+                            ),
+                          ),
+                        ],
+                      })
+                    }
+                    onRemove={(index) =>
+                      onDraftChange({
+                        warnings: draft.warnings.filter((_, i) => i !== index),
+                      })
+                    }
+                    render={(warning, index) => (
+                      <DisciplineWarningFields
+                        homeTeam={teams.homeTeam}
+                        awayTeam={teams.awayTeam}
+                        value={warning}
+                        onChange={(next) =>
+                          onDraftChange({
+                            warnings: updateTeamEntry(
+                              draft.warnings,
+                              index,
+                              next,
+                              teams.homeTeam.id,
+                              teams.awayTeam.id,
+                            ),
+                          })
+                        }
+                        disabled={disabled}
+                        idPrefix={`warning-${request.id}-${index}`}
+                      />
+                    )}
                   />
                 </OptionCard>
               ) : null}

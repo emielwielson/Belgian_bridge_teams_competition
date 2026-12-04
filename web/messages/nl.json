@@ -912,7 +912,12 @@
     "addPenaltyHint": "Trek WP af van een van de ploegen.",
     "addWarningHint": "Registreer een officiële waarschuwing voor een van de ploegen.",
     "cancelDialogTitle": "Dit verzoek annuleren?",
-    "keepRequest": "Verzoek behouden"
+    "keepRequest": "Verzoek behouden",
+    "penaltyN": "Straf {n}",
+    "warningN": "Waarschuwing {n}",
+    "addAnotherPenalty": "Straf voor de andere ploeg toevoegen",
+    "addAnotherWarning": "Waarschuwing voor de andere ploeg toevoegen",
+    "removeEntry": "Verwijderen"
   },
   "butler": {
     "nav": "Butler",

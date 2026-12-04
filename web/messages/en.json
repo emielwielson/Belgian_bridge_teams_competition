@@ -912,7 +912,12 @@
     "addPenaltyHint": "Deduct VPs from one of the teams.",
     "addWarningHint": "Record an official warning for one of the teams.",
     "cancelDialogTitle": "Cancel this request?",
-    "keepRequest": "Keep request"
+    "keepRequest": "Keep request",
+    "penaltyN": "Penalty {n}",
+    "warningN": "Warning {n}",
+    "addAnotherPenalty": "Add penalty for the other team",
+    "addAnotherWarning": "Add warning for the other team",
+    "removeEntry": "Remove"
   },
   "butler": {
     "nav": "Butler",

@@ -912,7 +912,12 @@
     "addPenaltyHint": "Retirez des PV à l'une des équipes.",
     "addWarningHint": "Enregistrez un avertissement officiel pour l'une des équipes.",
     "cancelDialogTitle": "Annuler cette demande ?",
-    "keepRequest": "Garder la demande"
+    "keepRequest": "Garder la demande",
+    "penaltyN": "Sanction {n}",
+    "warningN": "Avertissement {n}",
+    "addAnotherPenalty": "Ajouter une sanction pour l'autre équipe",
+    "addAnotherWarning": "Ajouter un avertissement pour l'autre équipe",
+    "removeEntry": "Retirer"
   },
   "butler": {
     "nav": "Butler",
