@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useTranslations } from "next-intl";
 import { FilePickerField } from "@/components/files/FilePickerField";
+import { BridgemateSettingsButton } from "@/components/arbiter/BridgemateSettingsDialog";
 
 type Completeness = {
   expected: number;
@@ -473,9 +474,12 @@ export function HonorBwsUploadStep() {
       className="rounded-lg border border-zinc-200 bg-white px-4 py-4"
       aria-busy={busy === "bws"}
     >
-      <h2 className="text-lg font-semibold text-zinc-900">
-        {t("bwsUploadStepTitle")}
-      </h2>
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <h2 className="text-lg font-semibold text-zinc-900">
+          {t("bwsUploadStepTitle")}
+        </h2>
+        <BridgemateSettingsButton />
+      </div>
       <p className="mt-1 text-sm text-zinc-600">{t("bwsUploadStepDescription")}</p>
       {!boardsReady ? (
         <p className="mt-2 text-xs text-amber-800">{t("bwsUploadNeedsBoards")}</p>
@@ -497,6 +501,19 @@ export function HonorBwsUploadStep() {
         </div>
       </div>
       <ActionFeedback kinds={["bws"]} />
+    </section>
+  );
+}
+
+/** Manual step: sync the session in the Bridgemate software (no action here). */
+export function HonorSyncSessionStep() {
+  const t = useTranslations("arbiter.honorButler");
+  return (
+    <section className="rounded-lg border border-zinc-200 bg-white px-4 py-4">
+      <h2 className="text-lg font-semibold text-zinc-900">
+        {t("syncStepTitle")}
+      </h2>
+      <p className="mt-1 text-sm text-zinc-600">{t("syncStepDescription")}</p>
     </section>
   );
 }

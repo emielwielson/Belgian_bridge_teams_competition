@@ -758,7 +758,7 @@
       "bwsUploadStepTitle": "4. .bws uploaden",
       "bwsUploadStepDescription": "Importeer het Bridgemate .bws-resultaatbestand na het spelen. Butler-IMPs worden automatisch herberekend.",
       "bwsUploadNeedsBoards": "Upload eerst de PBN (stap 2) zodat resultaten aan borden gekoppeld kunnen worden.",
-      "publishStepTitle": "6. Publiceren",
+      "publishStepTitle": "7. Publiceren",
       "publishStepDescription": "Publiceer wanneer de resultaten volledig en correct zijn. Wedstrijd-IMP’s en VP’s worden dan geschreven.",
       "publishStepDescriptionPublished": "Optioneel: herbereken Butler of werk wedstrijdscores bij na aanpassingen, en publiceer opnieuw.",
       "uploadPbn": "PBN uploaden",
@@ -792,10 +792,17 @@
       "processingPbn": "PBN wordt geïmporteerd…",
       "processingBws": ".bws wordt verwerkt — resultaten importeren en Butler herberekenen. Dit kan even duren…",
       "processingRecalc": "Butler-scores worden herberekend…",
-      "processingPublish": "Ronde wordt gepubliceerd…"
+      "processingPublish": "Ronde wordt gepubliceerd…",
+      "bridgemateSettingsButton": "Bridgemate-instellingen",
+      "bridgemateSettingsTitle": "Bridgemate-instellingen",
+      "bridgemateSettingsDescription": "Gebruik deze instellingen in Bridgemate Control (profiel ‘Ere competitie’).",
+      "bridgemateSettingsAlt": "Bridgemate Control-instellingen, tabblad {tab}",
+      "close": "Sluiten",
+      "syncStepTitle": "5. Sessie synchroniseren",
+      "syncStepDescription": "Synchroniseer de sessie in de Bridgemate-software (Bridgemate Control)."
     },
     "honorResults": {
-      "title": "5. Bordresultaten aanpassen",
+      "title": "6. Bordresultaten aanpassen",
       "description": "Corrigeer scores of los speciale resultaten op. Na publicatie worden wedstrijd-IMP’s/VP’s automatisch bijgewerkt.",
       "loading": "Resultaten laden…",
       "empty": "Geen resultaten voor deze ronde.",

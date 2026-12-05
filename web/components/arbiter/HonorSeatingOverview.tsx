@@ -24,6 +24,7 @@ import {
   HonorBwsUploadStep,
   HonorPbnUploadStep,
   HonorPublishStep,
+  HonorSyncSessionStep,
 } from "@/components/arbiter/HonorButlerImportPanel";
 
 type RoundOption = {
@@ -796,6 +797,8 @@ export function HonorSeatingOverview() {
         </div>
 
         <HonorBwsUploadStep />
+
+        <HonorSyncSessionStep />
 
         <HonorBoardResultsEditor
           round={round}

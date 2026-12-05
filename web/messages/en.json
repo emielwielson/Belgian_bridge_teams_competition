@@ -758,7 +758,7 @@
       "bwsUploadStepTitle": "4. Upload .bws",
       "bwsUploadStepDescription": "Import the Bridgemate .bws results file after play. Butler IMPs recalculate automatically.",
       "bwsUploadNeedsBoards": "Upload the PBN first (step 2) so results can be mapped to boards.",
-      "publishStepTitle": "6. Publish",
+      "publishStepTitle": "7. Publish",
       "publishStepDescription": "Publish when results are complete and correct. Match IMPs and VPs are written then.",
       "publishStepDescriptionPublished": "Optional: recalculate Butler or update match scores after adjustments, then publish again.",
       "uploadPbn": "Upload PBN",
@@ -792,10 +792,17 @@
       "processingPbn": "Importing PBN…",
       "processingBws": "Processing .bws — importing results and recalculating Butler. This may take a while…",
       "processingRecalc": "Recalculating Butler scores…",
-      "processingPublish": "Publishing round…"
+      "processingPublish": "Publishing round…",
+      "bridgemateSettingsButton": "Bridgemate settings",
+      "bridgemateSettingsTitle": "Bridgemate settings",
+      "bridgemateSettingsDescription": "Use these settings in Bridgemate Control (profile ‘Ere competitie’).",
+      "bridgemateSettingsAlt": "Bridgemate Control settings, {tab} tab",
+      "close": "Close",
+      "syncStepTitle": "5. Synchronise session",
+      "syncStepDescription": "Synchronise the session in the Bridgemate software (Bridgemate Control)."
     },
     "honorResults": {
-      "title": "5. Adjust board results",
+      "title": "6. Adjust board results",
       "description": "Correct scores or resolve special results. After publish, match IMPs/VPs update automatically.",
       "loading": "Loading results…",
       "empty": "No results for this round.",

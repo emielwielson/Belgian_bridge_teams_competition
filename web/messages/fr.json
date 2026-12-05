@@ -758,7 +758,7 @@
       "bwsUploadStepTitle": "4. Importer .bws",
       "bwsUploadStepDescription": "Importez le fichier .bws Bridgemate après le jeu. Les IMPs Butler sont recalculés automatiquement.",
       "bwsUploadNeedsBoards": "Importez d'abord le PBN (étape 2) pour pouvoir rattacher les résultats aux donnes.",
-      "publishStepTitle": "6. Publier",
+      "publishStepTitle": "7. Publier",
       "publishStepDescription": "Publiez lorsque les résultats sont complets et corrects. Les IMP et VP de match sont alors écrits.",
       "publishStepDescriptionPublished": "Optionnel : recalculez Butler ou mettez à jour les scores de match après des ajustements, puis republiez.",
       "uploadPbn": "Importer PBN",
@@ -792,10 +792,17 @@
       "processingPbn": "Import PBN en cours…",
       "processingBws": "Traitement du .bws — import des résultats et recalcul Butler. Cela peut prendre un moment…",
       "processingRecalc": "Recalcul des scores Butler…",
-      "processingPublish": "Publication de la manche…"
+      "processingPublish": "Publication de la manche…",
+      "bridgemateSettingsButton": "Paramètres Bridgemate",
+      "bridgemateSettingsTitle": "Paramètres Bridgemate",
+      "bridgemateSettingsDescription": "Utilisez ces paramètres dans Bridgemate Control (profil ‘Ere competitie’).",
+      "bridgemateSettingsAlt": "Paramètres Bridgemate Control, onglet {tab}",
+      "close": "Fermer",
+      "syncStepTitle": "5. Synchroniser la session",
+      "syncStepDescription": "Synchronisez la session dans le logiciel Bridgemate (Bridgemate Control)."
     },
     "honorResults": {
-      "title": "5. Ajuster les résultats",
+      "title": "6. Ajuster les résultats",
       "description": "Corrigez les scores ou résolvez les résultats spéciaux. Après publication, les IMP/VP de match sont mis à jour automatiquement.",
       "loading": "Chargement…",
       "empty": "Aucun résultat pour cette manche.",
