@@ -772,13 +772,13 @@ export function HonorSeatingOverview() {
       >
         <HonorPbnUploadStep />
 
-        <div className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <section className="rounded-lg border border-zinc-200 bg-white px-4 py-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-sm font-medium text-zinc-900">
+              <h2 className="text-lg font-semibold text-zinc-900">
                 {t("bwsStepTitle")}
-              </p>
-              <p className="mt-0.5 text-xs text-zinc-600">
+              </h2>
+              <p className="mt-1 text-sm text-zinc-600">
                 {!bwsReady
                   ? t("downloadBwsNotReady")
                   : !boardsReady
@@ -795,7 +795,7 @@ export function HonorSeatingOverview() {
               {downloadingBws ? t("downloadingBws") : t("downloadBws")}
             </button>
           </div>
-        </div>
+        </section>
 
         <HonorOpenInBcsStep />
 
