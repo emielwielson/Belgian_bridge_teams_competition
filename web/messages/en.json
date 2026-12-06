@@ -755,10 +755,10 @@
       "pbnStepTitle": "2. Upload boards",
       "pbnStepDescription": "Upload the PBN file with hand records for this round. Those deals are written into the .bws download for BCS.",
       "pbnBoardsLoaded": "{count} boards loaded.",
-      "bwsUploadStepTitle": "4. Upload .bws",
+      "bwsUploadStepTitle": "6. Upload .bws",
       "bwsUploadStepDescription": "Import the Bridgemate .bws results file after play. Butler IMPs recalculate automatically.",
       "bwsUploadNeedsBoards": "Upload the PBN first (step 2) so results can be mapped to boards.",
-      "publishStepTitle": "7. Publish",
+      "publishStepTitle": "8. Publish",
       "publishStepDescription": "Publish when results are complete and correct. Match IMPs and VPs are written then.",
       "publishStepDescriptionPublished": "Optional: recalculate Butler or update match scores after adjustments, then publish again.",
       "uploadPbn": "Upload PBN",
@@ -799,10 +799,13 @@
       "bridgemateSettingsAlt": "Bridgemate Control settings, {tab} tab",
       "close": "Close",
       "syncStepTitle": "5. Synchronise session",
-      "syncStepDescription": "Synchronise the session in the Bridgemate software (Bridgemate Control)."
+      "syncStepDescription": "In Bridgemate Control, choose Session → Synchronize / recover and follow the steps in BCS.",
+      "openInBcsStepTitle": "4. Open the .bws in BCS",
+      "openInBcsStepDescription": "Open the downloaded .bws file in Bridgemate Control (File → Open) and check the Bridgemate settings.",
+      "syncStepImageAlt": "Session menu in Bridgemate Control with Synchronize / recover highlighted"
     },
     "honorResults": {
-      "title": "6. Adjust board results",
+      "title": "7. Adjust board results",
       "description": "Correct scores or resolve special results. After publish, match IMPs/VPs update automatically.",
       "loading": "Loading results…",
       "empty": "No results for this round.",

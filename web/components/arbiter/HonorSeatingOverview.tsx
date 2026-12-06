@@ -22,6 +22,7 @@ import { HonorBoardResultsEditor } from "@/components/arbiter/HonorBoardResultsE
 import {
   HonorButlerWorkflow,
   HonorBwsUploadStep,
+  HonorOpenInBcsStep,
   HonorPbnUploadStep,
   HonorPublishStep,
   HonorSyncSessionStep,
@@ -796,9 +797,11 @@ export function HonorSeatingOverview() {
           </div>
         </div>
 
-        <HonorBwsUploadStep />
+        <HonorOpenInBcsStep />
 
         <HonorSyncSessionStep />
+
+        <HonorBwsUploadStep />
 
         <HonorBoardResultsEditor
           round={round}

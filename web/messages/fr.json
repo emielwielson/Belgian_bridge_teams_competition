@@ -755,10 +755,10 @@
       "pbnStepTitle": "2. Importer les donnes",
       "pbnStepDescription": "Importez le fichier PBN avec les donnes de cette manche. Elles seront écrites dans le .bws téléchargé pour BCS.",
       "pbnBoardsLoaded": "{count} donnes chargées.",
-      "bwsUploadStepTitle": "4. Importer .bws",
+      "bwsUploadStepTitle": "6. Importer .bws",
       "bwsUploadStepDescription": "Importez le fichier .bws Bridgemate après le jeu. Les IMPs Butler sont recalculés automatiquement.",
       "bwsUploadNeedsBoards": "Importez d'abord le PBN (étape 2) pour pouvoir rattacher les résultats aux donnes.",
-      "publishStepTitle": "7. Publier",
+      "publishStepTitle": "8. Publier",
       "publishStepDescription": "Publiez lorsque les résultats sont complets et corrects. Les IMP et VP de match sont alors écrits.",
       "publishStepDescriptionPublished": "Optionnel : recalculez Butler ou mettez à jour les scores de match après des ajustements, puis republiez.",
       "uploadPbn": "Importer PBN",
@@ -799,10 +799,13 @@
       "bridgemateSettingsAlt": "Paramètres Bridgemate Control, onglet {tab}",
       "close": "Fermer",
       "syncStepTitle": "5. Synchroniser la session",
-      "syncStepDescription": "Synchronisez la session dans le logiciel Bridgemate (Bridgemate Control)."
+      "syncStepDescription": "Dans Bridgemate Control, choisissez Session → Synchronize / recover et suivez les étapes dans BCS.",
+      "openInBcsStepTitle": "4. Ouvrir le .bws dans BCS",
+      "openInBcsStepDescription": "Ouvrez le fichier .bws téléchargé dans Bridgemate Control (File → Open) et vérifiez les paramètres Bridgemate.",
+      "syncStepImageAlt": "Menu Session de Bridgemate Control avec Synchronize / recover mis en évidence"
     },
     "honorResults": {
-      "title": "6. Ajuster les résultats",
+      "title": "7. Ajuster les résultats",
       "description": "Corrigez les scores ou résolvez les résultats spéciaux. Après publication, les IMP/VP de match sont mis à jour automatiquement.",
       "loading": "Chargement…",
       "empty": "Aucun résultat pour cette manche.",

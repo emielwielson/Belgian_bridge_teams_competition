@@ -755,10 +755,10 @@
       "pbnStepTitle": "2. Borden uploaden",
       "pbnStepDescription": "Upload het PBN-bestand met de handrecords voor deze ronde. Die deals worden later in het .bws-bestand gezet voor BCS.",
       "pbnBoardsLoaded": "{count} borden geladen.",
-      "bwsUploadStepTitle": "4. .bws uploaden",
+      "bwsUploadStepTitle": "6. .bws uploaden",
       "bwsUploadStepDescription": "Importeer het Bridgemate .bws-resultaatbestand na het spelen. Butler-IMPs worden automatisch herberekend.",
       "bwsUploadNeedsBoards": "Upload eerst de PBN (stap 2) zodat resultaten aan borden gekoppeld kunnen worden.",
-      "publishStepTitle": "7. Publiceren",
+      "publishStepTitle": "8. Publiceren",
       "publishStepDescription": "Publiceer wanneer de resultaten volledig en correct zijn. Wedstrijd-IMP’s en VP’s worden dan geschreven.",
       "publishStepDescriptionPublished": "Optioneel: herbereken Butler of werk wedstrijdscores bij na aanpassingen, en publiceer opnieuw.",
       "uploadPbn": "PBN uploaden",
@@ -799,10 +799,13 @@
       "bridgemateSettingsAlt": "Bridgemate Control-instellingen, tabblad {tab}",
       "close": "Sluiten",
       "syncStepTitle": "5. Sessie synchroniseren",
-      "syncStepDescription": "Synchroniseer de sessie in de Bridgemate-software (Bridgemate Control)."
+      "syncStepDescription": "Kies in Bridgemate Control het menu Session → Synchronize / recover en volg de stappen in BCS.",
+      "openInBcsStepTitle": "4. .bws openen in BCS",
+      "openInBcsStepDescription": "Open het gedownloade .bws-bestand in Bridgemate Control (File → Open) en controleer de Bridgemate-instellingen.",
+      "syncStepImageAlt": "Menu Session in Bridgemate Control met Synchronize / recover gemarkeerd"
     },
     "honorResults": {
-      "title": "6. Bordresultaten aanpassen",
+      "title": "7. Bordresultaten aanpassen",
       "description": "Corrigeer scores of los speciale resultaten op. Na publicatie worden wedstrijd-IMP’s/VP’s automatisch bijgewerkt.",
       "loading": "Resultaten laden…",
       "empty": "Geen resultaten voor deze ronde.",
